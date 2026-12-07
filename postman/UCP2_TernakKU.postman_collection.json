@@ -1,0 +1,222 @@
+{
+  "info": {
+    "_postman_id": "5a3c7b7e-2180-48db-844a-56fa0c48dd5f",
+    "name": "UCP2 TernakKU",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58255083",
+    "_collection_link": "https://go.postman.co/collection/58255083-5a3c7b7e-2180-48db-844a-56fa0c48dd5f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"basna\",\r\n  \"email\": \"basna@ternak.id\",\r\n  \"password\": \"rahasia123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"basna@ternak.id\",\r\n  \"password\": \"rahasia123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Daftar hewan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/hewan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Tambah hewan",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nama\": \"Kambing Etawa\",\r\n  \"jenis\": \"Kambing\",\r\n  \"tanggal_lahir\": \"2025-02-10\",\r\n  \"harga\": 3500000,\r\n  \"status\": \"tersedia\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/hewan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Detail hewan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/hewan/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Edit hewan",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nama\": \"Sapi Limosin Jantan\",\r\n  \"jenis\": \"Sapi\",\r\n  \"tanggal_lahir\": \"2024-05-01\",\r\n  \"harga\": 26000000,\r\n  \"status\": \"terjual\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/hewan/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Hapus hewan",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/hewan/2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Tanpa token (401)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/hewan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "hewan"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
