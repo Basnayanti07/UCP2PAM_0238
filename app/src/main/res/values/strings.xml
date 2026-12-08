@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">TernakKU</string>
+    <string name="login">Masuk</string>
+    <string name="register">Daftar Akun</string>
+    <string name="entry_hewan">Tambah Hewan</string>
+    <string name="detail_hewan">Detail Hewan</string>
+    <string name="edit_hewan">Edit Hewan</string>
+    <string name="back">Kembali</string>
+    <string name="logout">Keluar</string>
+    <string name="retry">Coba lagi</string>
+    <string name="simpan">Simpan</string>
+    <string name="hapus">Hapus</string>
+    <string name="ya">Ya</string>
+    <string name="tidak">Tidak</string>
 </resources>
