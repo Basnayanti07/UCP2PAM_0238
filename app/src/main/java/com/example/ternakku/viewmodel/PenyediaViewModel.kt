@@ -10,6 +10,12 @@ object PenyediaViewModel {
     val Factory = viewModelFactory {
         initializer { LoginViewModel(aplikasiTernak().container.repositoryAuth) }
         initializer { RegisterViewModel(aplikasiTernak().container.repositoryAuth) }
+        initializer {
+            HomeViewModel(
+                aplikasiTernak().container.repositoryHewan,
+                aplikasiTernak().container.repositoryAuth
+            )
+        }
     }
 }
 

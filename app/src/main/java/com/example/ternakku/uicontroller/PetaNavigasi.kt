@@ -1,10 +1,6 @@
 package com.example.ternakku.uicontroller
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -13,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.ternakku.uicontroller.route.DestinasiHome
 import com.example.ternakku.uicontroller.route.DestinasiLogin
 import com.example.ternakku.uicontroller.route.DestinasiRegister
+import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanLogin
 import com.example.ternakku.view.HalamanRegister
 
@@ -50,11 +47,11 @@ fun HostNavigasi(
             HalamanRegister(navigateBack = { navController.popBackStack() })
         }
 
-        // SEMENTARA: diganti HalamanHome di langkah 11
         composable(DestinasiHome.route) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Login berhasil! (Halaman Home menyusul)")
-            }
+            HalamanHome(
+                navigateToItemEntry = { /* disambungkan di langkah Entry */ },
+                onDetailClick = { /* disambungkan di langkah Detail */ }
+            )
         }
     }
 }
