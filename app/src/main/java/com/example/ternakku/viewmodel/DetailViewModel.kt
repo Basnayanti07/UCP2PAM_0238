@@ -33,6 +33,13 @@ class DetailViewModel(
     var sesiHabis by mutableStateOf(false)
         private set
 
+    var sedangMenghapus by mutableStateOf(false)
+        private set
+
+    /** Pesan kalau hapus gagal (misal server mati). */
+    var pesanHapus by mutableStateOf<String?>(null)
+        private set
+
     fun loadHewan() {
         viewModelScope.launch {
             statusUi = StatusUiDetail.Loading
@@ -42,6 +49,22 @@ class DetailViewModel(
                 if (e.sesiHabis()) sesiHabis = true
                 StatusUiDetail.Error(pesanDariError(e))
             }
+        }
+    }
+
+    /** true = data berhasil dihapus di server. */
+    suspend fun hapusHewan(): Boolean {
+        if (sedangMenghapus) return false
+        sedangMenghapus = true
+        pesanHapus = null
+        return try {
+            repositoryHewan.hapusHewan(idHewan)
+            true
+        } catch (e: Exception) {
+            if (e.sesiHabis()) sesiHabis = true else pesanHapus = pesanDariError(e)
+            false
+        } finally {
+            sedangMenghapus = false
         }
     }
 }
