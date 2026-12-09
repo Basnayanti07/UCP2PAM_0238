@@ -38,7 +38,8 @@ fun DetailHewan.toHewanRequest(): HewanRequest = HewanRequest(
 fun DataHewan.toDetailHewan(): DetailHewan = DetailHewan(
     id = id,
     nama = nama,
-    jenis = jenis,
+    // "kambing" dari data lama dicocokkan ke "Kambing" di daftar
+    jenis = Validasi.daftarJenis.firstOrNull { it.equals(jenis, ignoreCase = true) } ?: jenis,
     tanggalLahir = tanggalLahir?.take(10).orEmpty(),
     harga = harga.toString(),
     status = status

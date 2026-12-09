@@ -14,6 +14,9 @@ object Validasi {
     /** Pilihan status sesuai enum di backend. */
     val daftarStatus = listOf("tersedia", "terjual")
 
+    /** Pilihan jenis hewan untuk dropdown. Ubah daftar ini kalau perlu. */
+    val daftarJenis = listOf("Sapi", "Kambing", "Domba", "Kerbau", "Kuda", "Ayam", "Bebek")
+
     // ---------- AKUN ----------
 
     fun emailValid(email: String): Boolean = polaEmail.matches(email.trim())
@@ -56,7 +59,7 @@ object Validasi {
 
     fun hewanValid(detail: DetailHewan): Boolean =
         detail.nama.isNotBlank() &&
-                detail.jenis.isNotBlank() &&
+                detail.jenis in daftarJenis &&
                 detail.harga.isNotBlank() && hargaError(detail.harga) == null &&
                 tanggalError(detail.tanggalLahir) == null &&
                 detail.status in daftarStatus

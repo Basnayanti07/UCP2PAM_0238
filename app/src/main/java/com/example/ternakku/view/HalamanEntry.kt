@@ -11,16 +11,31 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,6 +51,11 @@ import com.example.ternakku.viewmodel.PenyediaViewModel
 import com.example.ternakku.viewmodel.UIStateHewan
 import com.example.ternakku.viewmodel.Validasi
 import kotlinx.coroutines.launch
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun HalamanEntry(
@@ -129,7 +149,6 @@ fun FormHewan(
     onValueChange: (DetailHewan) -> Unit = {},
     enabled: Boolean = true
 ) {
-    val errorTanggal = Validasi.tanggalError(detailHewan.tanggalLahir)
     val errorHarga = Validasi.hargaError(detailHewan.harga)
 
     Column(
@@ -145,23 +164,17 @@ fun FormHewan(
             modifier = Modifier.fillMaxWidth()
         )
 
-        OutlinedTextField(
-            value = detailHewan.jenis,
-            onValueChange = { onValueChange(detailHewan.copy(jenis = it)) },
-            label = { Text("Jenis*") },
-            placeholder = { Text("Contoh: Sapi, Kambing, Domba") },
-            singleLine = true,
+        // Jenis dipilih dari dropdown (file KolomJenis.kt), tidak bisa diketik bebas
+        KolomJenis(
+            nilai = detailHewan.jenis,
+            onNilaiChange = { onValueChange(detailHewan.copy(jenis = it)) },
             enabled = enabled,
             modifier = Modifier.fillMaxWidth()
         )
 
-        OutlinedTextField(
-            value = detailHewan.tanggalLahir,
-            onValueChange = { onValueChange(detailHewan.copy(tanggalLahir = it)) },
-            label = { Text("Tanggal lahir") },
-            isError = errorTanggal != null,
-            supportingText = { Text(errorTanggal ?: "Format YYYY-MM-DD, boleh dikosongkan") },
-            singleLine = true,
+        KolomTanggalLahir(
+            nilai = detailHewan.tanggalLahir,
+            onNilaiChange = { onValueChange(detailHewan.copy(tanggalLahir = it)) },
             enabled = enabled,
             modifier = Modifier.fillMaxWidth()
         )
@@ -202,5 +215,85 @@ fun FormHewan(
         }
 
         Text(text = "* wajib diisi", style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+/**
+ * Kolom tanggal lahir: bisa diketik (YYYY-MM-DD) atau dipilih dari kalender.
+ * Tanggal setelah hari ini tidak bisa dipilih.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KolomTanggalLahir(
+    nilai: String,
+    onNilaiChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var tampilkanKalender by remember { mutableStateOf(false) }
+    val pesanError = Validasi.tanggalError(nilai)
+
+    OutlinedTextField(
+        value = nilai,
+        onValueChange = onNilaiChange,
+        label = { Text("Tanggal lahir") },
+        placeholder = { Text("YYYY-MM-DD") },
+        isError = pesanError != null,
+        supportingText = { Text(pesanError ?: "Boleh dikosongkan, tidak boleh setelah hari ini") },
+        trailingIcon = {
+            Row {
+                if (nilai.isNotEmpty() && enabled) {
+                    IconButton(onClick = { onNilaiChange("") }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Kosongkan tanggal")
+                    }
+                }
+                IconButton(onClick = { tampilkanKalender = true }, enabled = enabled) {
+                    Icon(Icons.Default.DateRange, contentDescription = "Pilih dari kalender")
+                }
+            }
+        },
+        singleLine = true,
+        enabled = enabled,
+        modifier = modifier
+    )
+
+    if (tampilkanKalender) {
+        val stateKalender = rememberDatePickerState(
+            initialSelectedDateMillis = keMilidetik(nilai),
+            selectableDates = object : SelectableDates {
+                // Hanya tanggal sampai hari ini yang bisa dipilih
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    utcTimeMillis <= System.currentTimeMillis()
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { tampilkanKalender = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    stateKalender.selectedDateMillis?.let { onNilaiChange(keTeksTanggal(it)) }
+                    tampilkanKalender = false
+                }) { Text("Pilih") }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanKalender = false }) { Text("Batal") }
+            }
+        ) {
+            DatePicker(state = stateKalender)
+        }
+    }
+}
+
+/** DatePicker memakai waktu UTC, jadi format juga di UTC supaya tanggal tidak bergeser 1 hari. */
+private fun formatTanggalUtc(): SimpleDateFormat =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+
+private fun keTeksTanggal(milidetik: Long): String = formatTanggalUtc().format(Date(milidetik))
+
+private fun keMilidetik(teks: String): Long? {
+    if (teks.isBlank() || Validasi.tanggalError(teks) != null) return null
+    return try {
+        formatTanggalUtc().parse(teks.trim())?.time
+    } catch (e: ParseException) {
+        null
     }
 }
