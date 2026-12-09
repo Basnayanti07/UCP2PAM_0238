@@ -26,6 +26,10 @@ class HomeViewModel(
     var statusUi: StatusUiHewan by mutableStateOf(StatusUiHewan.Loading)
         private set
 
+    /** Teks yang diketik di kolom pencarian. */
+    var kataKunci by mutableStateOf("")
+        private set
+
     /** Nama pengguna yang sedang login, untuk sapaan "Halo, ...". */
     val username: String
         get() = repositoryAuth.username
@@ -38,6 +42,20 @@ class HomeViewModel(
             } catch (e: Exception) {
                 StatusUiHewan.Error(pesanDariError(e))
             }
+        }
+    }
+
+    fun updateKataKunci(kata: String) {
+        kataKunci = kata
+    }
+
+    /** Saring daftar berdasarkan nama ATAU jenis (huruf besar/kecil tidak berpengaruh). */
+    fun saring(daftar: List<DataHewan>): List<DataHewan> {
+        val kata = kataKunci.trim()
+        if (kata.isEmpty()) return daftar
+        return daftar.filter {
+            it.nama.contains(kata, ignoreCase = true) ||
+                    it.jenis.contains(kata, ignoreCase = true)
         }
     }
 }

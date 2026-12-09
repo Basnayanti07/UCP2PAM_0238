@@ -13,11 +13,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +80,25 @@ fun HalamanHome(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
+            // Kolom pencarian
+            OutlinedTextField(
+                value = viewModel.kataKunci,
+                onValueChange = viewModel::updateKataKunci,
+                placeholder = { Text("Cari nama atau jenis hewan") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (viewModel.kataKunci.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.updateKataKunci("") }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Hapus pencarian")
+                        }
+                    }
+                },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+
             when (val status = viewModel.statusUi) {
                 is StatusUiHewan.Loading -> LoadingScreen()
                 is StatusUiHewan.Error -> ErrorScreen(
@@ -83,7 +106,8 @@ fun HalamanHome(
                     retryAction = viewModel::loadHewan
                 )
                 is StatusUiHewan.Success -> DaftarHewan(
-                    daftarHewan = status.hewan,
+                    daftarHewan = viewModel.saring(status.hewan),
+                    dataKosong = status.hewan.isEmpty(),
                     onDetailClick = onDetailClick
                 )
             }
@@ -94,13 +118,16 @@ fun HalamanHome(
 @Composable
 fun DaftarHewan(
     daftarHewan: List<DataHewan>,
+    dataKosong: Boolean,
     onDetailClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (daftarHewan.isEmpty()) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                text = "Belum ada data hewan.\nTap + untuk menambah.",
+                // Bedakan: memang belum ada data, atau pencarian tidak cocok
+                text = if (dataKosong) "Belum ada data hewan.\nTap + untuk menambah."
+                else "Hewan tidak ditemukan",
                 textAlign = TextAlign.Center
             )
         }
