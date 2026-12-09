@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -26,6 +27,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,18 +48,35 @@ import com.example.ternakku.viewmodel.StatusUiHewan
 fun HalamanHome(
     navigateToItemEntry: () -> Unit,
     onDetailClick: (Int) -> Unit,
+    onLogout: () -> Unit,
+    onSesiHabis: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    var tampilkanDialogLogout by remember { mutableStateOf(false) }
+
     // Muat ulang data setiap kali halaman Home tampil (termasuk setelah tambah/edit/hapus)
     LaunchedEffect(Unit) { viewModel.loadHewan() }
+
+    // Token habis -> kembali ke Login
+    LaunchedEffect(viewModel.sesiHabis) {
+        if (viewModel.sesiHabis) onSesiHabis()
+    }
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TernakTopAppBar(
                 title = stringResource(DestinasiHome.titleRes),
-                canNavigateBack = false
+                canNavigateBack = false,
+                actions = {
+                    IconButton(onClick = { tampilkanDialogLogout = true }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = stringResource(R.string.logout)
+                        )
+                    }
+                }
             )
         },
         floatingActionButton = {
@@ -112,6 +134,20 @@ fun HalamanHome(
                 )
             }
         }
+    }
+
+    // Dialog konfirmasi logout
+    if (tampilkanDialogLogout) {
+        DialogKonfirmasi(
+            judul = "Keluar?",
+            pesan = "Kamu harus login lagi untuk mengelola data ternak.",
+            onYa = {
+                tampilkanDialogLogout = false
+                viewModel.logout()
+                onLogout()
+            },
+            onTidak = { tampilkanDialogLogout = false }
+        )
     }
 }
 

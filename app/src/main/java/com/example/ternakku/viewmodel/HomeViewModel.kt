@@ -9,6 +9,7 @@ import com.example.ternakku.modeldata.DataHewan
 import com.example.ternakku.repositori.RepositoryAuth
 import com.example.ternakku.repositori.RepositoryHewan
 import com.example.ternakku.repositori.pesanDariError
+import com.example.ternakku.repositori.sesiHabis
 import kotlinx.coroutines.launch
 
 /** Tiga keadaan halaman Home (seperti StatusUiSiswa di praktikum). */
@@ -30,6 +31,10 @@ class HomeViewModel(
     var kataKunci by mutableStateOf("")
         private set
 
+    /** true kalau token habis -> halaman akan pindah ke Login. */
+    var sesiHabis by mutableStateOf(false)
+        private set
+
     /** Nama pengguna yang sedang login, untuk sapaan "Halo, ...". */
     val username: String
         get() = repositoryAuth.username
@@ -40,6 +45,7 @@ class HomeViewModel(
             statusUi = try {
                 StatusUiHewan.Success(repositoryHewan.getDaftarHewan())
             } catch (e: Exception) {
+                if (e.sesiHabis()) sesiHabis = true
                 StatusUiHewan.Error(pesanDariError(e))
             }
         }
@@ -57,5 +63,10 @@ class HomeViewModel(
             it.nama.contains(kata, ignoreCase = true) ||
                     it.jenis.contains(kata, ignoreCase = true)
         }
+    }
+
+    /** Hapus token dari sesi. */
+    fun logout() {
+        repositoryAuth.logout()
     }
 }

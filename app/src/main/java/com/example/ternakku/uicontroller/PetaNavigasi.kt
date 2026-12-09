@@ -58,10 +58,11 @@ fun HostNavigasi(
         composable(DestinasiHome.route) {
             HalamanHome(
                 navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
-                onDetailClick = { id -> navController.navigate("${DestinasiDetail.route}/$id") }
+                onDetailClick = { id -> navController.navigate("${DestinasiDetail.route}/$id") },
+                onLogout = { navController.keLogin() },
+                onSesiHabis = { navController.keLogin() }
             )
         }
-
         composable(DestinasiEntry.route) {
             HalamanEntry(
                 navigateBack = { navController.popBackStack() },
