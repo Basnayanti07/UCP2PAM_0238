@@ -5,7 +5,7 @@ Pengguna login dengan akun (JWT), lalu dapat mengelola data hewan ternak
 (tambah, lihat, cari, ubah, hapus) yang tersimpan di backend Node.js + MySQL.
 
 **Nama:** Basna Yanti Djakiman
-**NIM:** [NIM LENGKAP]
+**NIM:** 20240140238
 
 ## Fitur
 
