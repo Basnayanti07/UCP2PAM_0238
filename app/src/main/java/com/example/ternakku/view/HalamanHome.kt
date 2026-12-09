@@ -168,21 +168,59 @@ fun DaftarHewan(
             )
         }
     } else {
+        // Kelompokkan: yang tersedia di atas, yang terjual di bawah
+        val tersedia = daftarHewan.filter { it.status == "tersedia" }
+        val terjual = daftarHewan.filter { it.status != "tersedia" }
+
         LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(items = daftarHewan, key = { it.id }) { hewan ->
-                ItemHewan(
-                    hewan = hewan,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onDetailClick(hewan.id) }
-                )
+            if (tersedia.isNotEmpty()) {
+                item(key = "judul_tersedia") {
+                    JudulBagian(judul = "Tersedia", jumlah = tersedia.size)
+                }
+                items(items = tersedia, key = { it.id }) { hewan ->
+                    ItemHewan(
+                        hewan = hewan,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onDetailClick(hewan.id) }
+                    )
+                }
+            }
+
+            if (terjual.isNotEmpty()) {
+                item(key = "judul_terjual") {
+                    JudulBagian(
+                        judul = "Terjual",
+                        jumlah = terjual.size,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                items(items = terjual, key = { it.id }) { hewan ->
+                    ItemHewan(
+                        hewan = hewan,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onDetailClick(hewan.id) }
+                    )
+                }
             }
         }
     }
+}
+
+/** Judul tiap bagian, misal "Tersedia (3)". */
+@Composable
+fun JudulBagian(judul: String, jumlah: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = "$judul ($jumlah)",
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier
+    )
 }
 
 @Composable
