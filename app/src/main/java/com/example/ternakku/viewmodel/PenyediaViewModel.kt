@@ -16,6 +16,7 @@ object PenyediaViewModel {
                 aplikasiTernak().container.repositoryAuth
             )
         }
+        initializer { EntryViewModel(aplikasiTernak().container.repositoryHewan) }
     }
 }
 

@@ -6,9 +6,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.ternakku.uicontroller.route.DestinasiEntry
 import com.example.ternakku.uicontroller.route.DestinasiHome
 import com.example.ternakku.uicontroller.route.DestinasiLogin
 import com.example.ternakku.uicontroller.route.DestinasiRegister
+import com.example.ternakku.view.HalamanEntry
 import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanLogin
 import com.example.ternakku.view.HalamanRegister
@@ -49,9 +51,23 @@ fun HostNavigasi(
 
         composable(DestinasiHome.route) {
             HalamanHome(
-                navigateToItemEntry = { /* disambungkan di langkah Entry */ },
+                navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
                 onDetailClick = { /* disambungkan di langkah Detail */ }
             )
         }
+
+        composable(DestinasiEntry.route) {
+            HalamanEntry(
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = { navController.keLogin() }
+            )
+        }
+    }
+}
+
+/** Kembali ke Login dan hapus semua halaman sebelumnya (dipakai saat logout / token habis). */
+private fun NavHostController.keLogin() {
+    navigate(DestinasiLogin.route) {
+        popUpTo(graph.id) { inclusive = true }
     }
 }
