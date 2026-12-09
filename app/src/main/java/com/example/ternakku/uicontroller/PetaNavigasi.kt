@@ -9,11 +9,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.ternakku.uicontroller.route.DestinasiDetail
+import com.example.ternakku.uicontroller.route.DestinasiEdit
 import com.example.ternakku.uicontroller.route.DestinasiEntry
 import com.example.ternakku.uicontroller.route.DestinasiHome
 import com.example.ternakku.uicontroller.route.DestinasiLogin
 import com.example.ternakku.uicontroller.route.DestinasiRegister
 import com.example.ternakku.view.HalamanDetail
+import com.example.ternakku.view.HalamanEdit
 import com.example.ternakku.view.HalamanEntry
 import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanLogin
@@ -72,8 +74,18 @@ fun HostNavigasi(
             arguments = listOf(navArgument(DestinasiDetail.itemIdArg) { type = NavType.IntType })
         ) {
             HalamanDetail(
-                navigateToEditItem = { /* disambungkan di langkah Edit */ },
+                navigateToEditItem = { id -> navController.navigate("${DestinasiEdit.route}/$id") },
                 navigateBack = { navController.navigateUp() },
+                onSesiHabis = { navController.keLogin() }
+            )
+        }
+
+        composable(
+            route = DestinasiEdit.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEdit.itemIdArg) { type = NavType.IntType })
+        ) {
+            HalamanEdit(
+                navigateBack = { navController.popBackStack() },
                 onSesiHabis = { navController.keLogin() }
             )
         }
