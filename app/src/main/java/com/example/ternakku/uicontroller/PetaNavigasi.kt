@@ -3,13 +3,17 @@ package com.example.ternakku.uicontroller
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.ternakku.uicontroller.route.DestinasiDetail
 import com.example.ternakku.uicontroller.route.DestinasiEntry
 import com.example.ternakku.uicontroller.route.DestinasiHome
 import com.example.ternakku.uicontroller.route.DestinasiLogin
 import com.example.ternakku.uicontroller.route.DestinasiRegister
+import com.example.ternakku.view.HalamanDetail
 import com.example.ternakku.view.HalamanEntry
 import com.example.ternakku.view.HalamanHome
 import com.example.ternakku.view.HalamanLogin
@@ -52,13 +56,24 @@ fun HostNavigasi(
         composable(DestinasiHome.route) {
             HalamanHome(
                 navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
-                onDetailClick = { /* disambungkan di langkah Detail */ }
+                onDetailClick = { id -> navController.navigate("${DestinasiDetail.route}/$id") }
             )
         }
 
         composable(DestinasiEntry.route) {
             HalamanEntry(
                 navigateBack = { navController.popBackStack() },
+                onSesiHabis = { navController.keLogin() }
+            )
+        }
+
+        composable(
+            route = DestinasiDetail.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetail.itemIdArg) { type = NavType.IntType })
+        ) {
+            HalamanDetail(
+                navigateToEditItem = { /* disambungkan di langkah Edit */ },
+                navigateBack = { navController.navigateUp() },
                 onSesiHabis = { navController.keLogin() }
             )
         }
