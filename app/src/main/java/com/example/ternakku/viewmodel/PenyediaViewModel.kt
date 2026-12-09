@@ -9,6 +9,7 @@ import com.example.ternakku.repositori.AplikasiTernak
 object PenyediaViewModel {
     val Factory = viewModelFactory {
         initializer { LoginViewModel(aplikasiTernak().container.repositoryAuth) }
+        initializer { RegisterViewModel(aplikasiTernak().container.repositoryAuth) }
     }
 }
 

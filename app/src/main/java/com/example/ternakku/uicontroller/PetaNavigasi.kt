@@ -12,7 +12,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.ternakku.uicontroller.route.DestinasiHome
 import com.example.ternakku.uicontroller.route.DestinasiLogin
+import com.example.ternakku.uicontroller.route.DestinasiRegister
 import com.example.ternakku.view.HalamanLogin
+import com.example.ternakku.view.HalamanRegister
 
 @Composable
 fun TernakApp(
@@ -40,8 +42,12 @@ fun HostNavigasi(
                         popUpTo(DestinasiLogin.route) { inclusive = true }
                     }
                 },
-                navigateToRegister = { /* diisi di langkah 10 (Register) */ }
+                navigateToRegister = { navController.navigate(DestinasiRegister.route) }
             )
+        }
+
+        composable(DestinasiRegister.route) {
+            HalamanRegister(navigateBack = { navController.popBackStack() })
         }
 
         // SEMENTARA: diganti HalamanHome di langkah 11
